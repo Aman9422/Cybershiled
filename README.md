@@ -1,4 +1,4 @@
-# CyberShield × NexGuard — Security Operations Platform
+# Bastion — Unified Security Operations Platform
 
 A unified cybersecurity operations platform that fuses two mini-projects into one
 major application:
@@ -10,8 +10,9 @@ major application:
   (DNS analysis, SSL/TLS inspection, subdomain reconnaissance, vulnerability
   scanning, domain intelligence, IOC analysis, and a unified security audit)
 
-**15 tools · 4 suites · 1 command centre**, wrapped in a clean enterprise
-"Slate & Signal" theme (light-first with dark mode) — no neon, no matrix rain.
+**15 tools · 4 suites · 1 command centre**, wrapped in a restrained editorial
+design system — deep security navy, slate surfaces, monospace data output, no
+neon, no matrix rain, no dashboard-widget clichés.
 
 ---
 
@@ -19,6 +20,7 @@ major application:
 
 | Suite | Tools | Origin |
 |---|---|---|
+| **Overview** | Platform, Suites reference | — |
 | **Identity & Cryptography** | Password Analyzer, Password Generator, Hash Generator, Encoder/Decoder | CyberShield |
 | **Network Defence** | Port Scanner, DNS Lookup, SSL/TLS Analyzer, Subdomain Enumeration, IP Lookup | CyberShield + NexGuard |
 | **Web & Threat Intel** | Security Headers, Phishing Detector, Vulnerability Scanner, Domain Intelligence, IOC Analyzer | CyberShield + NexGuard |
@@ -44,11 +46,11 @@ cybershield/
     ├── websec.py          /api/security-headers, /api/phishing-check, /api/vuln-scan, /api/domain-intel, /api/ioc-analyzer
     └── audit.py           /api/security-audit, /api/recent-audits, /api/health, /api/tools
 templates/
-├── base.html              Layout: sidebar, topbar, theme toggle, tool search
-└── index.html             Dashboard + all 15 tool sections
+├── base.html              Editorial shell: topbar, left rail, tool pages
+└── index.html             Platform overview + all 15 tool sections
 static/
-├── css/main.css           "Slate & Signal" design system (light + dark)
-└── js/                    app.js core + per-suite tool scripts
+├── css/main.css           Restrained editorial design system (light + dark)
+└── js/                    app.js shell + tools.js runners
 ```
 
 All original CyberShield API endpoints keep their exact paths, methods and

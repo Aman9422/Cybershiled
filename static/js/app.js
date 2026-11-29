@@ -1,182 +1,212 @@
-/* ════════════════════════════════════════════════════════════════
-   CyberShield × NexGuard — core app shell
-   Navigation, theme, search, shared utilities, health & recent audits
-   ════════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════════════
+   Bastion — app shell
+   Navigation, theme, rail search, health pill, shared utilities
+   ════════════════════════════════════════════════════════════════════ */
 
-const SECTION_TITLES = {
-  'dashboard': ['Dashboard', 'Security operations overview'],
-  'password-analyzer': ['Password Analyzer', 'Identity & Cryptography · CyberShield'],
-  'password-generator': ['Password Generator', 'Identity & Cryptography · CyberShield'],
-  'hash-generator': ['Hash Generator', 'Identity & Cryptography · CyberShield'],
-  'encoder-decoder': ['Encoder / Decoder', 'Identity & Cryptography · CyberShield'],
-  'port-scanner': ['Port Scanner', 'Network Defence · CyberShield'],
-  'dns-lookup': ['DNS Lookup', 'Network Defence · NexGuard'],
-  'ssl-analyzer': ['SSL/TLS Analyzer', 'Network Defence · NexGuard'],
-  'subdomain-enum': ['Subdomain Enumeration', 'Network Defence · NexGuard'],
-  'ip-lookup': ['IP Lookup', 'Network Defence · CyberShield'],
-  'security-headers': ['Security Headers', 'Web & Threat Intel · CyberShield'],
-  'phishing-detector': ['Phishing Detector', 'Web & Threat Intel · CyberShield'],
-  'vuln-scanner': ['Vulnerability Scanner', 'Web & Threat Intel · NexGuard'],
-  'domain-intel': ['Domain Intelligence', 'Web & Threat Intel · NexGuard'],
-  'ioc-analyzer': ['IOC Analyzer', 'Web & Threat Intel · NexGuard'],
-  'security-audit': ['Unified Security Audit', 'Command Centre · NexGuard'],
+const TOOLS = [
+  { id: 'dashboard', suite: 'Overview', origin: null, search: 'dashboard platform overview' },
+  { id: 'suites', suite: 'Overview', origin: null, search: 'suites tools reference' },
+  { id: 'password-analyzer', suite: 'Identity & Cryptography', origin: 'CyberShield', search: 'password strength entropy breach crack' },
+  { id: 'password-generator', suite: 'Identity & Cryptography', origin: 'CyberShield', search: 'password generator secure random' },
+  { id: 'hash-generator', suite: 'Identity & Cryptography', origin: 'CyberShield', search: 'hash md5 sha blake digest' },
+  { id: 'encoder-decoder', suite: 'Identity & Cryptography', origin: 'CyberShield', search: 'encode decode base64 hex caesar rot13 xor morse' },
+  { id: 'port-scanner', suite: 'Network Defence', origin: 'CyberShield', search: 'port scan tcp network' },
+  { id: 'dns-lookup', suite: 'Network Defence', origin: 'NexGuard', search: 'dns lookup records spf dmarc dnssec' },
+  { id: 'ssl-analyzer', suite: 'Network Defence', origin: 'NexGuard', search: 'ssl tls certificate cipher' },
+  { id: 'subdomain-enum', suite: 'Network Defence', origin: 'NexGuard', search: 'subdomain enumeration crt.sh recon' },
+  { id: 'ip-lookup', suite: 'Network Defence', origin: 'CyberShield', search: 'ip geolocation isp asn' },
+  { id: 'security-headers', suite: 'Web & Threat Intel', origin: 'CyberShield', search: 'security headers csp hsts audit' },
+  { id: 'phishing-detector', suite: 'Web & Threat Intel', origin: 'CyberShield', search: 'phishing url detector risk' },
+  { id: 'vuln-scanner', suite: 'Web & Threat Intel', origin: 'NexGuard', search: 'vulnerability scanner exposure cookies' },
+  { id: 'domain-intel', suite: 'Web & Threat Intel', origin: 'NexGuard', search: 'domain rdap registrar intel' },
+  { id: 'ioc-analyzer', suite: 'Web & Threat Intel', origin: 'NexGuard', search: 'ioc indicator compromise extract' },
+  { id: 'security-audit', suite: 'Command Centre', origin: 'NexGuard', search: 'security audit unified score' },
+];
+
+const SECTIONS = {
+  'dashboard': ['Platform', 'Unified security operations overview'],
+  'suites': ['Tool suites', 'Fifteen tools across four suites'],
+  'password-analyzer': ['Password Analyzer', 'Strength, entropy, crack time, breach check'],
+  'password-generator': ['Password Generator', 'Cryptographically secure random passwords'],
+  'hash-generator': ['Hash Generator', 'MD5, SHA-1/256/512, SHA3, BLAKE2'],
+  'encoder-decoder': ['Encoder / Decoder', 'Base64, hex, binary, URL, Caesar, ROT13, XOR, Morse'],
+  'port-scanner': ['Port Scanner', '27 common ports on a public target'],
+  'dns-lookup': ['DNS Lookup', 'Records via DNS-over-HTTPS, SPF / DMARC'],
+  'ssl-analyzer': ['SSL/TLS Analyzer', 'Certificate validity, SAN, cipher, score'],
+  'subdomain-enum': ['Subdomain Enumeration', 'Passive recon via crt.sh CT logs'],
+  'ip-lookup': ['IP Lookup', 'Geolocation, ISP, ASN, proxy flags'],
+  'security-headers': ['Security Headers', 'Ten headers, weighted grade'],
+  'phishing-detector': ['Phishing Detector', 'Thirteen heuristic checks, risk score'],
+  'vuln-scanner': ['Vulnerability Scanner', 'Eleven passive checks, 0–100 score'],
+  'domain-intel': ['Domain Intelligence', 'RDAP registration data and risk flags'],
+  'ioc-analyzer': ['IOC Analyzer', 'Extract IPs, URLs, hashes, emails'],
+  'security-audit': ['Unified Security Audit', 'Six suites, one weighted score'],
 };
 
-function navigate(section) {
+function showSection(section, anchor) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
   document.getElementById('sec-' + section)?.classList.add('active');
-  document.querySelector(`.nav-item[data-section="${section}"]`)?.classList.add('active');
-  const [title, subtitle] = SECTION_TITLES[section] || [section, ''];
-  document.getElementById('topbarTitle').textContent = title;
-  document.getElementById('topbarSubtitle').textContent = subtitle;
+
+  const railItem = document.querySelector(`.rail .tool[data-section="${section}"]`);
+  if (railItem) railItem.classList.add('active');
+
+  const [title, sub] = SECTIONS[section] || [section, ''];
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSub').textContent = sub;
+  document.title = title + ' | Bastion';
+  window.scrollTo(0, 0);
+  if (anchor) anchor.blur();
   if (section === 'dashboard') loadRecentAudits();
-  if (window.innerWidth <= 768) toggleSidebar();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return false;
 }
 
-document.querySelectorAll('.nav-item').forEach(item => {
-  item.addEventListener('click', () => navigate(item.dataset.section));
-});
-
-function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('overlay').classList.toggle('open');
+function renderRail() {
+  const groups = {};
+  TOOLS.forEach(t => { if (!groups[t.suite]) groups[t.suite] = []; groups[t.suite].push(t); });
+  const rail = document.getElementById('railGroups');
+  let html = '';
+  Object.entries(groups).forEach(([suite, items]) => {
+    html += `<div class="suite-group"><div class="suite-title">${escapeHtml(suite)}</div>`;
+    items.forEach(t => {
+      if (t.id === 'dashboard' || t.id === 'suites') {
+        html += `<a href="#" class="tool" data-section="${t.id}" data-search="${escapeHtml(t.search)}" onclick="return showSection('${t.id}', this)">${t.id === 'dashboard' ? 'Platform' : 'Suites'}</a>`;
+      } else {
+        const obadge = t.origin ? `<span class="origin-badge">${t.origin === 'CyberShield' ? 'CS' : 'NG'}</span>` : '';
+        html += `<a href="#" class="tool" data-section="${t.id}" data-search="${escapeHtml(t.search)}" onclick="return showSection('${t.id}', this)">${escapeHtml(titleFor(t.id))}${obadge}</a>`;
+      }
+    });
+    html += '</div>';
+  });
+  rail.innerHTML = html;
 }
 
-/* ── Theme toggle (persisted) ── */
-function applyThemeIcon() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  document.getElementById('themeToggle').textContent = dark ? '☀️' : '🌙';
+function titleFor(id) {
+  const map = {
+    'password-analyzer': 'Password Analyzer',
+    'password-generator': 'Password Generator',
+    'hash-generator': 'Hash Generator',
+    'encoder-decoder': 'Encoder / Decoder',
+    'port-scanner': 'Port Scanner',
+    'dns-lookup': 'DNS Lookup',
+    'ssl-analyzer': 'SSL/TLS Analyzer',
+    'subdomain-enum': 'Subdomain Enumeration',
+    'ip-lookup': 'IP Lookup',
+    'security-headers': 'Security Headers',
+    'phishing-detector': 'Phishing Detector',
+    'vuln-scanner': 'Vulnerability Scanner',
+    'domain-intel': 'Domain Intelligence',
+    'ioc-analyzer': 'IOC Analyzer',
+    'security-audit': 'Unified Security Audit',
+  };
+  return map[id] || id;
 }
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('csng-theme', next); } catch (e) {}
-  applyThemeIcon();
-}
-applyThemeIcon();
 
-/* ── Sidebar tool search ── */
-document.getElementById('navSearch').addEventListener('input', e => {
+renderRail();
+
+document.getElementById('railSearch').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll('.nav-item').forEach(item => {
-    const hay = (item.dataset.search || '') + ' ' + item.textContent.toLowerCase();
-    item.classList.toggle('hidden', q !== '' && !hay.includes(q));
+  document.querySelectorAll('.rail .tool').forEach(t => {
+    const hay = (t.dataset.search || '') + ' ' + t.textContent.toLowerCase();
+    t.style.display = (q === '' || hay.includes(q)) ? '' : 'none';
   });
 });
 
-/* ── Utilities ── */
-function showToast(msg, duration = 2500) {
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('bastion-theme', next); } catch (e) {}
+}
+
+/* ═ utilities ═ */
+function showToast(msg, ms = 2500) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), duration);
+  setTimeout(() => t.classList.remove('show'), ms);
 }
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast('📋 Copied to clipboard!'));
+  navigator.clipboard.writeText(text).then(() => showToast('Copied'));
 }
 
-function togglePwdVisibility(inputId, btn) {
-  const inp = document.getElementById(inputId);
-  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
-  else { inp.type = 'password'; btn.textContent = '👁️'; }
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str == null ? '' : String(str);
+  return d.innerHTML;
 }
 
-function loading(elementId, text = 'Processing…') {
-  const el = document.getElementById(elementId);
-  el.classList.add('show');
-  el.innerHTML = `<div class="loading-overlay"><div class="loader"></div> ${text}</div>`;
+function loading(el, text = 'Working…') {
+  el.classList.remove('empty');
+  el.innerHTML = `<div class="empty" style="text-align:left">${escapeHtml(text)}</div>`;
 }
 
-async function apiPost(url, data) {
-  const res = await fetch(url, {
+async function apiPost(path, body) {
+  const res = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+    body: JSON.stringify(body || {}),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || 'Request failed');
   return json;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str == null ? '' : String(str);
-  return div.innerHTML;
+function fail(el, err) {
+  el.innerHTML = `<div class="terminal"><span class="err">Error: ${escapeHtml(err.message)}</span></div>`;
 }
 
-function scoreRing(score, label, color) {
-  const circumference = 2 * Math.PI * 48;
-  const offset = circumference - (Math.max(0, Math.min(100, score)) / 100) * circumference;
-  return `
-    <div class="score-ring">
-      <svg width="120" height="120" viewBox="0 0 120 120">
-        <circle class="bg" cx="60" cy="60" r="48"/>
-        <circle class="fg" cx="60" cy="60" r="48" stroke="${color}"
-          stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
-      </svg>
-      <div class="score-value">
-        <div class="num" style="color:${color}">${score}</div>
-        <div class="lbl">${label}</div>
-      </div>
-    </div>`;
+function badge(origin) {
+  return `<span class="badge badge-${origin === 'CyberShield' ? 'cs' : 'ng'}">${origin === 'CyberShield' ? 'CS' : 'NG'}</span>`;
 }
 
-function scoreColor(score) {
-  if (score >= 80) return 'var(--success)';
-  if (score >= 55) return 'var(--warn)';
-  return 'var(--danger)';
-}
-
-function errorBox(el, e) {
-  el.innerHTML = `<div class="terminal"><span class="err">Error: ${escapeHtml(e.message)}</span></div>`;
-}
-
-/* ── Health pill ── */
+/* ═ health ═ */
 async function checkHealth() {
-  const dot = document.getElementById('healthDot');
-  const text = document.getElementById('healthText');
+  const pill = document.getElementById('healthPill');
+  const dot = pill.querySelector('.dot');
   try {
     const res = await fetch('/api/health');
     const d = await res.json();
-    if (res.ok) {
-      dot.classList.add('ok');
-      text.textContent = `API online · ${d.tools} tools`;
-    } else {
-      text.textContent = 'API degraded';
-    }
+    dot.classList.add('ok');
+    pill.querySelector('span:last-child').textContent = `API online · ${d.tools} tools`;
   } catch (e) {
-    text.textContent = 'API offline';
+    pill.querySelector('span:last-child').textContent = 'API offline';
   }
 }
 checkHealth();
 
-/* ── Recent audits (dashboard) ── */
+/* ═ recent audits (dashboard table) ═ */
 async function loadRecentAudits() {
-  const el = document.getElementById('recentAudits');
-  if (!el) return;
+  const el = document.getElementById('recentAuditsPanel');
   try {
     const res = await fetch('/api/recent-audits');
     const d = await res.json();
     if (!d.audits || d.audits.length === 0) {
-      el.innerHTML = '<div class="empty-note">No audits run yet this session. Run a Unified Security Audit to see it here.</div>';
+      el.innerHTML = '<div class="empty">No audits run yet this session. Run a unified security audit to populate this table.</div>';
       return;
     }
-    el.innerHTML = d.audits.map(a => `
-      <div class="recent-item" onclick="navigate('security-audit')">
-        <span class="badge badge-${a.grade.startsWith('A') || a.grade === 'B' ? 'green' : a.grade === 'C' || a.grade === 'D' ? 'orange' : 'red'}">${a.grade}</span>
-        <span class="ri-target">${escapeHtml(a.target)}</span>
-        <span class="ri-time">${a.composite_score}/100 · ${a.sections_completed} suites · ${new Date(a.timestamp).toLocaleTimeString()}</span>
-      </div>`).join('');
+    const rows = d.audits.map(a => {
+      let gclass = 'badge-fail';
+      if (a.grade.startsWith('A') || a.grade === 'B') gclass = 'badge-pass';
+      else if (a.grade === 'C' || a.grade === 'D') gclass = 'badge-warn';
+      return `<tr>
+        <td><span class="badge-pill ${gclass}">${a.grade}</span></td>
+        <td class="mono" style="font-size:12px">${escapeHtml(a.target)}</td>
+        <td>${a.composite_score} / 100</td>
+        <td>${a.sections_completed} suites</td>
+        <td class="mono" style="font-size:11px;color:var(--text-faint)">${new Date(a.timestamp).toLocaleString()}</td>
+      </tr>`;
+    }).join('');
+    el.innerHTML = `<table>
+      <thead><tr><th>Grade</th><th>Target</th><th>Score</th><th>Suites</th><th>At</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
   } catch (e) {
-    el.innerHTML = '<div class="empty-note">Could not load recent audits.</div>';
+    el.innerHTML = '<div class="empty">Could not load recent audits.</div>';
   }
 }
 loadRecentAudits();
 
-/* Keyboard shortcut: Escape to go to Dashboard */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') navigate('dashboard');
+  if (e.key === 'Escape') showSection('dashboard');
 });

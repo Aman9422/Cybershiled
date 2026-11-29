@@ -23,7 +23,7 @@ const TOOLS = [
   { id: 'security-audit', suite: 'Command Centre', origin: 'NexGuard', search: 'security audit unified score' },
 ];
 
-const SECTIONS = {
+const SECTION_TITLES = {
   'dashboard': ['Platform', 'Unified security operations overview'],
   'suites': ['Tool suites', 'Fifteen tools across four suites'],
   'password-analyzer': ['Password Analyzer', 'Strength, entropy, crack time, breach check'],
@@ -51,7 +51,7 @@ function showSection(section, anchor) {
   const railItem = document.querySelector(`.rail .tool[data-section="${section}"]`);
   if (railItem) railItem.classList.add('active');
 
-  const [title, sub] = SECTIONS[section] || [section, ''];
+  const [title, sub] = SECTION_TITLES[section] || [section, ''];
   document.getElementById('pageTitle').textContent = title;
   document.getElementById('pageSub').textContent = sub;
   document.title = title + ' | Bastion';
@@ -73,7 +73,23 @@ function renderRail() {
         html += `<a href="#" class="tool" data-section="${t.id}" data-search="${escapeHtml(t.search)}" onclick="return showSection('${t.id}', this)">${t.id === 'dashboard' ? 'Platform' : 'Suites'}</a>`;
       } else {
         const obadge = t.origin ? `<span class="origin-badge">${t.origin === 'CyberShield' ? 'CS' : 'NG'}</span>` : '';
-        html += `<a href="#" class="tool" data-section="${t.id}" data-search="${escapeHtml(t.search)}" onclick="return showSection('${t.id}', this)">${escapeHtml(titleFor(t.id))}${obadge}</a>`;
+        const tname = t.id === 'password-analyzer' ? 'Password Analyzer'
+          : t.id === 'password-generator' ? 'Password Generator'
+          : t.id === 'hash-generator' ? 'Hash Generator'
+          : t.id === 'encoder-decoder' ? 'Encoder / Decoder'
+          : t.id === 'port-scanner' ? 'Port Scanner'
+          : t.id === 'dns-lookup' ? 'DNS Lookup'
+          : t.id === 'ssl-analyzer' ? 'SSL/TLS Analyzer'
+          : t.id === 'subdomain-enum' ? 'Subdomain Enumeration'
+          : t.id === 'ip-lookup' ? 'IP Lookup'
+          : t.id === 'security-headers' ? 'Security Headers'
+          : t.id === 'phishing-detector' ? 'Phishing Detector'
+          : t.id === 'vuln-scanner' ? 'Vulnerability Scanner'
+          : t.id === 'domain-intel' ? 'Domain Intelligence'
+          : t.id === 'ioc-analyzer' ? 'IOC Analyzer'
+          : t.id === 'security-audit' ? 'Unified Security Audit'
+          : t.id;
+        html += `<a href="#" class="tool" data-section="${t.id}" data-search="${escapeHtml(t.search)}" onclick="return showSection('${t.id}', this)">${escapeHtml(tname)}${obadge}</a>`;
       }
     });
     html += '</div>';
@@ -81,41 +97,12 @@ function renderRail() {
   rail.innerHTML = html;
 }
 
-function titleFor(id) {
-  const map = {
-    'password-analyzer': 'Password Analyzer',
-    'password-generator': 'Password Generator',
-    'hash-generator': 'Hash Generator',
-    'encoder-decoder': 'Encoder / Decoder',
-    'port-scanner': 'Port Scanner',
-    'dns-lookup': 'DNS Lookup',
-    'ssl-analyzer': 'SSL/TLS Analyzer',
-    'subdomain-enum': 'Subdomain Enumeration',
-    'ip-lookup': 'IP Lookup',
-    'security-headers': 'Security Headers',
-    'phishing-detector': 'Phishing Detector',
-    'vuln-scanner': 'Vulnerability Scanner',
-    'domain-intel': 'Domain Intelligence',
-    'ioc-analyzer': 'IOC Analyzer',
-    'security-audit': 'Unified Security Audit',
-  };
-  return map[id] || id;
-}
-
-renderRail();
-
-document.getElementById('railSearch').addEventListener('input', e => {
-  const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll('.rail .tool').forEach(t => {
-    const hay = (t.dataset.search || '') + ' ' + t.textContent.toLowerCase();
-    t.style.display = (q === '' || hay.includes(q)) ? '' : 'none';
-  });
-});
-
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem('bastion-theme', next); } catch (e) {}
+  const icon = document.querySelector('.theme-icon');
+  if (icon) icon.textContent = next === 'dark' ? '☀️' : '🌙';
 }
 
 /* ═ utilities ═ */
@@ -154,10 +141,6 @@ async function apiPost(path, body) {
 
 function fail(el, err) {
   el.innerHTML = `<div class="terminal"><span class="err">Error: ${escapeHtml(err.message)}</span></div>`;
-}
-
-function badge(origin) {
-  return `<span class="badge badge-${origin === 'CyberShield' ? 'cs' : 'ng'}">${origin === 'CyberShield' ? 'CS' : 'NG'}</span>`;
 }
 
 /* ═ health ═ */
@@ -209,4 +192,14 @@ loadRecentAudits();
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') showSection('dashboard');
+});
+
+renderRail();
+
+document.getElementById('railSearch').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.rail .tool').forEach(t => {
+    const hay = (t.dataset.search || '') + ' ' + t.textContent.toLowerCase();
+    t.style.display = (q === '' || hay.includes(q)) ? '' : 'none';
+  });
 });

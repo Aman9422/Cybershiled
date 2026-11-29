@@ -76,7 +76,10 @@ def _grade_for(pct):
 
 
 def check_security_headers(raw_url):
-    url, parsed = normalize_url(raw_url)
+    url, error = normalize_url(raw_url)
+    if error:
+        raise ValueError(error)
+    parsed = urllib.parse.urlparse(url)
     host = parsed.hostname or ""
     resolve_public_ipv4(host)  # SSRF guard
 
@@ -233,7 +236,10 @@ def _cookie_flags(resp):
 
 
 def scan_vulnerabilities(raw_url):
-    url, parsed = normalize_url(raw_url)
+    url, error = normalize_url(raw_url)
+    if error:
+        raise ValueError(error)
+    parsed = urllib.parse.urlparse(url)
     host = parsed.hostname or ""
     resolve_public_ipv4(host)  # SSRF guard
     origin = f"{parsed.scheme}://{parsed.netloc}"

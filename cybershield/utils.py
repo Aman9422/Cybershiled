@@ -1,114 +1,132 @@
-"""Shared utilities: rate limiting, SSRF guards, request validation.
-
-Extracted from the original CyberShield monolith so every blueprint
-shares exactly the same safety behaviour.
-"""
+"""Shared utilities: JSON parsing, rate limiting, SSRF guards, URL normalization."""
 
 import ipaddress
+import json
+import logging
 import socket
-import threading
 import time
-import urllib.parse
+from collections import OrderedDict
+from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlparse
 
-from flask import jsonify, request
+import requests
 
+from .config import Config
+from .database import db
 
-# ──────────────────────────────────────────────
-# Request helpers
-# ──────────────────────────────────────────────
-def parse_json_payload():
-    payload = request.get_json(silent=True)
-    if payload is None:
-        return None, jsonify({"error": "Request body must be valid JSON"}), 400
-    if not isinstance(payload, dict):
-        return None, jsonify({"error": "JSON payload must be an object"}), 400
-    return payload, None, None
+logger = logging.getLogger("bastion")
 
 
-# ──────────────────────────────────────────────
-# Rate limiting (in-memory, per client IP, sliding 60s window)
-# ──────────────────────────────────────────────
-_rate_limit_lock = threading.Lock()
-_rate_limit_store = {}
+class SlidingWindowRateLimiter:
+    """In-memory sliding window rate limiter keyed by identifier."""
+
+    def __init__(self):
+        self._windows: Dict[str, OrderedDict] = {}
+
+    def check(self, key: str, limit: int, window_seconds: int = 60) -> Tuple[bool, Optional[Dict[str, Any]]]:
+        now = time.time()
+        window = self._windows.setdefault(key, OrderedDict())
+
+        # Evict old entries
+        cutoff = now - window_seconds
+        while window and next(iter(window)) < cutoff:
+            window.popitem(last=False)
+
+        if len(window) >= limit:
+            retry_after = int(window[next(iter(window))] + window_seconds - now) + 1
+            return True, {
+                "error": "Rate limit exceeded",
+                "retry_after_seconds": max(retry_after, 1),
+            }
+
+        window[now] = now
+        return False, None
 
 
-def rate_limit_or_response(bucket_key, limit_per_minute):
-    client_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown")
-    if "," in client_ip:
-        client_ip = client_ip.split(",", 1)[0].strip()
+_rate_limiters: Dict[str, SlidingWindowRateLimiter] = {}
 
-    now = time.time()
-    window = 60
-    key = f"{bucket_key}:{client_ip}"
 
-    with _rate_limit_lock:
-        timestamps = [ts for ts in _rate_limit_store.get(key, []) if now - ts < window]
-        if len(timestamps) >= limit_per_minute:
-            return (
-                jsonify({"error": "Rate limit exceeded. Please retry in a minute."}),
-                429,
-            )
-        timestamps.append(now)
-        _rate_limit_store[key] = timestamps
+def _limiter(name: str) -> SlidingWindowRateLimiter:
+    return _rate_limiters.setdefault(name, SlidingWindowRateLimiter())
 
+
+def rate_limit_or_response(limit_name: str, rpm: int) -> Optional[Tuple[Any, int]]:
+    """Return a Flask response tuple if rate limited, else None."""
+    # Use remote IP as key (simple, no auth layer yet)
+    from flask import request
+    key = f"{limit_name}:{request.remote_addr}"
+    limited, payload = _limiter(limit_name).check(key, rpm)
+    if limited:
+        from flask import jsonify
+        resp = jsonify(payload)
+        resp.status_code = 429
+        resp.headers["Retry-After"] = str(payload.get("retry_after_seconds", 60))
+        return resp, 429
     return None
 
 
-# ──────────────────────────────────────────────
-# SSRF guards — never scan/resolve private or internal targets
-# ──────────────────────────────────────────────
-def is_blocked_ip(ip_text):
-    ip_obj = ipaddress.ip_address(ip_text)
-    return (
-        ip_obj.is_private
-        or ip_obj.is_loopback
-        or ip_obj.is_link_local
-        or ip_obj.is_multicast
-        or ip_obj.is_reserved
-        or ip_obj.is_unspecified
-    )
-
-
-def resolve_public_ipv4(hostname):
-    if not hostname:
-        raise ValueError("Target host is required")
-
-    if hostname.lower() == "localhost":
-        raise ValueError("Localhost targets are not allowed")
-
+def parse_json_payload() -> Tuple[Optional[Dict[str, Any]], Optional[Any], int]:
+    """Parse JSON request body. Returns (data, error_response, status)."""
+    from flask import request, jsonify
+    if not request.is_json:
+        return None, jsonify({"error": "Content-Type must be application/json"}), 415
     try:
-        ip_obj = ipaddress.ip_address(hostname)
-        if ip_obj.version != 4:
-            raise ValueError("Only IPv4 targets are supported")
-        if is_blocked_ip(hostname):
-            raise ValueError("Private/internal targets are not allowed")
-        return hostname
-    except ValueError:
-        pass
+        data = request.get_json(force=True, silent=True)
+    except Exception:
+        return None, jsonify({"error": "Invalid JSON body"}), 400
+    if data is None:
+        return None, jsonify({"error": "Empty or invalid JSON body"}), 400
+    if not isinstance(data, dict):
+        return None, jsonify({"error": "JSON body must be an object"}), 400
+    return data, None, 200
 
+
+def resolve_public_ipv4(host: str) -> Tuple[Optional[str], Optional[str]]:
+    """Resolve a hostname to IPv4, rejecting private/loopback/reserved addresses."""
     try:
-        target_ip = socket.gethostbyname(hostname)
+        infos = socket.getaddrinfo(host, None, family=socket.AF_INET)
     except socket.gaierror as exc:
-        raise ValueError(f"Cannot resolve hostname: {hostname}") from exc
+        return None, f"Could not resolve host '{host}': {exc}"
+    for _, _, _, _, sockaddr in infos:
+        ip = sockaddr[0]
+        try:
+            addr = ipaddress.IPv4Address(ip)
+        except ValueError:
+            continue
+        if Config.BLOCK_LOOPBACK and addr.is_loopback:
+            continue
+        if Config.BLOCK_PRIVATE_IPS and (addr.is_private or addr.is_reserved or addr.is_link_local or addr.is_multicast):
+            continue
+        return ip, None
+    return None, f"Host '{host}' resolved to a blocked/private address"
 
-    if is_blocked_ip(target_ip):
-        raise ValueError("Private/internal targets are not allowed")
 
-    return target_ip
+def normalize_url(raw: str) -> Tuple[Optional[str], Optional[str]]:
+    """Normalize and validate a URL. Returns (url, error)."""
+    if not raw or not isinstance(raw, str):
+        return None, "URL is required"
+    url = raw.strip()
+    if not url.startswith(("http://", "https://")):
+        url = "https://" + url
+    try:
+        parsed = urlparse(url)
+    except ValueError as exc:
+        return None, f"Invalid URL: {exc}"
+    if not parsed.hostname:
+        return None, "URL must include a hostname"
+    return url, None
 
 
-def normalize_url(raw_url):
-    cleaned = (raw_url or "").strip()
-    if not cleaned:
-        raise ValueError("URL is required")
+def extract_host(url: str) -> Optional[str]:
+    try:
+        return urlparse(url).hostname
+    except Exception:
+        return None
 
-    if not cleaned.startswith(("http://", "https://")):
-        cleaned = "https://" + cleaned
 
-    parsed = urllib.parse.urlparse(cleaned)
-    if parsed.scheme not in ("http", "https"):
-        raise ValueError("Only http and https URLs are allowed")
-    if not parsed.netloc:
-        raise ValueError("URL must include a valid host")
-
-    return cleaned, parsed
+def safe_request(method: str, url: str, **kwargs) -> requests.Response:
+    """Perform an HTTP request with sane defaults and timeouts."""
+    kwargs.setdefault("timeout", (Config.SSL_CONNECT_TIMEOUT, Config.REQUEST_TIMEOUT))
+    kwargs.setdefault("headers", {})
+    kwargs["headers"].setdefault("User-Agent", f"Bastion/{Config.VERSION}")
+    return requests.request(method, url, **kwargs)

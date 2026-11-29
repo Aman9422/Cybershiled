@@ -28,7 +28,9 @@ COMMON_PORTS = {
 # Port scanner
 # ──────────────────────────────────────────────
 def scan_ports(target):
-    target_ip = resolve_public_ipv4(target)
+    target_ip, err = resolve_public_ipv4(target)
+    if err:
+        raise ValueError(err)
     open_ports = []
     closed_count = 0
 

@@ -21,3 +21,7 @@ Thumbs.db
 # Local environment and logs
 .env
 *.log
+
+# Database artifacts
+*.db
+bastion.db

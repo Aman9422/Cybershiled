@@ -115,8 +115,12 @@ def _recommendations(sections):
 
 def run_audit(raw_url):
     from ..utils import normalize_url
+    import urllib.parse
 
-    url, parsed = normalize_url(raw_url)
+    url, error = normalize_url(raw_url)
+    if error:
+        raise ValueError(error)
+    parsed = urllib.parse.urlparse(url)
     host = parsed.hostname or ""
     if not host:
         raise ValueError("URL must include a valid host")

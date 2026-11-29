@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,8 +14,11 @@
 
 <nav class="topbar">
   <div class="brand">
-    BASTION
-    <span class="brand-sub">v3.0.0 &middot; unified security platform</span>
+    <div class="brand-mark">B</div>
+    <div class="brand-text">
+      <div class="brand-name">Bastion</div>
+      <div class="brand-sub">v3.0.0 · unified security platform</div>
+    </div>
   </div>
   <div class="nav-links">
     <a href="#" onclick="return showSection('dashboard', this)">Platform</a>
@@ -23,31 +26,34 @@
   </div>
   <div class="topbar-right">
     <span class="pill" id="healthPill" title="API health"><span class="dot"></span><span>checking…</span></span>
-    <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Dark mode">&#9728;</button>
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Dark mode">
+      <span class="theme-icon">🌙</span>
+    </button>
   </div>
 </nav>
 
 <div class="shell">
   <aside class="rail">
-    <div class="rail-brand">BASTION</div>
     <div class="rail-search">
       <input type="text" id="railSearch" placeholder="Find a tool&hellip;" autocomplete="off" />
     </div>
     <div class="rail-groups" id="railGroups"></div>
     <div class="rail-foot">
       <div class="muted small">CyberShield + NexGuard</div>
-      <div class="muted small">Flask &middot; Python 3</div>
-      <div class="muted small" style="margin-top:8px"><a href="/api/tools" style="color:var(--text-dim);text-decoration:underline;text-decoration-thickness:0.5px">API registry</a></div>
+      <div class="muted small">Flask · Python 3</div>
+      <div class="muted small" style="margin-top:8px"><a href="/api/tools" style="color:var(--text-dim);text-decoration:none;border-bottom:1px solid var(--border)">API registry</a></div>
     </div>
   </aside>
 
   <main class="wrap">
-    <div class="page-head">
-      <h1 id="pageTitle">Platform</h1>
-      <p id="pageSub">Unified security operations overview</p>
-    </div>
+    <div class="page-container">
+      <div class="page-head">
+        <h1 id="pageTitle">Platform</h1>
+        <p id="pageSub">Unified security operations overview</p>
+      </div>
 
-    {% block content %}{% endblock %}
+      {% block content %}{% endblock %}
+    </div>
   </main>
 </div>
 

@@ -1,12 +1,12 @@
 """Command Centre — unified audit, health, tool registry."""
 
 import time
-
 from flask import Blueprint, jsonify
 
 from .. import __version__
-from ..config import MAX_AUDIT_REQUESTS_PER_MINUTE
-from ..services import audit
+from ..config import Config
+from ..database import db
+from ..services import audit as audit_service
 from ..utils import parse_json_payload, rate_limit_or_response
 
 bp = Blueprint("audit", __name__)
@@ -32,32 +32,49 @@ TOOL_REGISTRY = [
 ]
 
 
-@bp.route("/api/security-audit", methods=["POST"])
+@bp.route("/security-audit", methods=["POST"])
 def security_audit():
-    limited = rate_limit_or_response("security_audit", MAX_AUDIT_REQUESTS_PER_MINUTE)
+    limited = rate_limit_or_response("security_audit", Config.AUDIT_RPM)
     if limited:
         return limited
-
     data, error_response, status = parse_json_payload()
     if error_response:
         return error_response, status
-
     raw_url = data.get("url", "")
     if not isinstance(raw_url, str):
         return jsonify({"error": "url must be a string"}), 400
-
     try:
-        return jsonify(audit.run_audit(raw_url))
+        result = audit_service.run_audit(raw_url)
+        # Persist to database
+        section_details = []
+        for name, data_section in result.get("sections", {}).items():
+            section_details.append({
+                "name": name,
+                "score": result.get("section_scores", {}).get(name, 0),
+                "weight": {"headers": 25, "ssl": 20, "vulnerabilities": 20, "dns": 15, "phishing": 10, "domain": 10}.get(name, 0),
+                "status": "ok" if data_section else "failed",
+                "error": result.get("errors", {}).get(name),
+            })
+        db.insert_audit_run(
+            target=result.get("target", ""),
+            score=result.get("composite_score", 0),
+            grade=result.get("grade", "F"),
+            sections=result.get("sections_completed", 0),
+            recommendations=result.get("recommendations", []),
+            timestamp=result.get("timestamp", ""),
+            section_details=section_details,
+        )
+        return jsonify(result)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
 
 
-@bp.route("/api/recent-audits", methods=["GET"])
+@bp.route("/recent-audits", methods=["GET"])
 def recent_audits():
-    return jsonify({"audits": audit.recent_audits()})
+    return jsonify({"audits": db.get_recent_audits()})
 
 
-@bp.route("/api/health", methods=["GET"])
+@bp.route("/health", methods=["GET"])
 def health():
     return jsonify({
         "status": "ok",
@@ -67,6 +84,6 @@ def health():
     })
 
 
-@bp.route("/api/tools", methods=["GET"])
+@bp.route("/tools", methods=["GET"])
 def tools():
     return jsonify({"tools": TOOL_REGISTRY})

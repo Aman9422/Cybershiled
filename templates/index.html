@@ -5,9 +5,8 @@
 <div class="section active" id="sec-dashboard">
   <div class="hero">
     <div class="hero-text">
-      <h2 class="kicker">Overview</h2>
       <h1>Bastion</h1>
-      <p class="lead">A unified security operations platform combining CyberShield (identity &amp; web security) and NexGuard (network defence &amp; threat intelligence). Fifteen tools across four suites, plus a weighted security audit that scores any target in a single run.</p>
+      <p>A unified security operations platform combining CyberShield (identity &amp; web security) and NexGuard (network defence &amp; threat intelligence). Fifteen tools across four suites, plus a weighted security audit that scores any target in a single run.</p>
       <div class="metrics">
         <span class="metric"><b>15</b> tools</span>
         <span class="metric"><b>4</b> suites</span>
@@ -16,13 +15,13 @@
       </div>
     </div>
     <div class="actions-card">
-      <h3 class="sub">Quick actions</h3>
+      <h3>Quick actions</h3>
       <ul class="action-list">
-        <li><a href="#" onclick="return showSection('security-audit', this)">&#9654;&nbsp; Run unified security audit</a></li>
-        <li><a href="#" onclick="return showSection('vuln-scanner', this)">&#9654;&nbsp; Scan a website for issues</a></li>
-        <li><a href="#" onclick="return showSection('phishing-detector', this)">&#9654;&nbsp; Check a URL for phishing</a></li>
-        <li><a href="#" onclick="return showSection('password-analyzer', this)">&#9654;&nbsp; Analyze password strength</a></li>
-        <li><a href="#" onclick="return showSection('hash-generator', this)">&#9654;&nbsp; Generate a cryptographic hash</a></li>
+        <li><a href="#" onclick="return showSection('security-audit', this)">▶&nbsp; Run unified security audit</a></li>
+        <li><a href="#" onclick="return showSection('vuln-scanner', this)">▶&nbsp; Scan a website for issues</a></li>
+        <li><a href="#" onclick="return showSection('phishing-detector', this)">▶&nbsp; Check a URL for phishing</a></li>
+        <li><a href="#" onclick="return showSection('password-analyzer', this)">▶&nbsp; Analyze password strength</a></li>
+        <li><a href="#" onclick="return showSection('hash-generator', this)">▶&nbsp; Generate a cryptographic hash</a></li>
       </ul>
     </div>
   </div>
@@ -35,14 +34,13 @@
 
 <!-- ────── SUITES REFERENCE ────── -->
 <div class="section" id="sec-suites">
-  <h2 class="kicker">Suites</h2>
   <h1>Tool suites</h1>
-  <p class="lead">Fifteen tools grouped by function. Origin marks whether a tool came from CyberShield (CS) or NexGuard (NG).</p>
+  <p style="color:var(--text-dim);margin-bottom:24px">Fifteen tools grouped by function. Origin marks whether a tool came from CyberShield (CS) or NexGuard (NG).</p>
 
   <div class="suite-cards">
     <div class="suite-card">
       <h3>Identity &amp; Cryptography</h3>
-      <p class="muted small">Password strength analysis and generation, hashing, encoding / decoding.</p>
+      <p>Password strength analysis and generation, hashing, encoding / decoding.</p>
       <ul class="tool-list">
         <li><span class="badge badge-cs">CS</span> Password Analyzer</li>
         <li><span class="badge badge-cs">CS</span> Password Generator</li>
@@ -52,7 +50,7 @@
     </div>
     <div class="suite-card">
       <h3>Network Defence</h3>
-      <p class="muted small">Port scanning, DNS-over-HTTPS, SSL/TLS analysis, subdomain enumeration, IP lookup.</p>
+      <p>Port scanning, DNS-over-HTTPS, SSL/TLS analysis, subdomain enumeration, IP lookup.</p>
       <ul class="tool-list">
         <li><span class="badge badge-cs">CS</span> Port Scanner</li>
         <li><span class="badge badge-ng">NG</span> DNS Lookup</li>
@@ -63,7 +61,7 @@
     </div>
     <div class="suite-card">
       <h3>Web &amp; Threat Intel</h3>
-      <p class="muted small">Security-header auditing, phishing heuristics, passive vulnerability scan, domain intelligence, IOC extraction.</p>
+      <p>Security-header auditing, phishing heuristics, passive vulnerability scan, domain intelligence, IOC extraction.</p>
       <ul class="tool-list">
         <li><span class="badge badge-cs">CS</span> Security Headers</li>
         <li><span class="badge badge-cs">CS</span> Phishing Detector</li>
@@ -74,7 +72,7 @@
     </div>
     <div class="suite-card">
       <h3>Command Centre</h3>
-      <p class="muted small">Unified security audit — one target, six check suites, single weighted score.</p>
+      <p>Unified security audit — one target, six check suites, single weighted score.</p>
       <ul class="tool-list">
         <li><span class="badge badge-ng">NG</span> Unified Security Audit</li>
       </ul>
@@ -82,14 +80,14 @@
   </div>
 </div>
 
-<!-- ═════ TOOLS (each: header + form + results) ═════ -->
+<!-- ═════ TOOLS ═════ -->
 
 <div class="section" id="sec-password-analyzer">
   <div class="tool-page">
     <div class="tool-card">
       <div class="tool-head">
         <h2>Password Analyzer <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Strength, entropy, estimated crack time, and a HaveIBeenPwned breach check (k-anonymity — the password itself is not transmitted in plaintext).</p>
+        <p>Strength, entropy, estimated crack time, and a HaveIBeenPwned breach check (k-anonymity — the password itself is not transmitted in plaintext).</p>
       </div>
       <div class="field">
         <label>Password</label>
@@ -106,18 +104,18 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Password Generator <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Cryptographically secure random passwords (CSPRNG) with customizable character sets.</p>
+        <p>Cryptographically secure random passwords (CSPRNG) with customizable character sets.</p>
       </div>
       <div class="field">
         <label>Length</label>
         <input type="number" id="gen-length" value="20" min="8" max="128" />
       </div>
-      <div class="field" style="display:flex;gap:12px;align-items:flex-start">
+      <div class="field" style="display:flex;gap:16px;align-items:flex-start">
         <label class="chk"><input type="checkbox" id="gen-upper" checked /> Uppercase</label>
         <label class="chk"><input type="checkbox" id="gen-lower" checked /> Lowercase</label>
         <label class="chk"><input type="checkbox" id="gen-digits" checked /> Digits</label>
         <label class="chk"><input type="checkbox" id="gen-special" checked /> Special</label>
-        <label class="chk" style="margin-left:12px"><input type="checkbox" id="gen-ambiguous" /> Exclude ambiguous</label>
+        <label class="chk" style="margin-left:16px"><input type="checkbox" id="gen-ambiguous" /> Exclude ambiguous</label>
       </div>
       <button class="btn" onclick="runGenerator()">Generate</button>
     </div>
@@ -130,7 +128,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Hash Generator <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">MD5, SHA-1, SHA-256, SHA-512, SHA3, and BLAKE2 digests.</p>
+        <p>MD5, SHA-1, SHA-256, SHA-512, SHA3, and BLAKE2 digests.</p>
       </div>
       <div class="field">
         <label>Input text</label>
@@ -147,7 +145,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Encoder / Decoder <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Base64, Base32, hexadecimal, binary, URL encoding, Caesar, ROT13, XOR, and Morse code.</p>
+        <p>Base64, Base32, hexadecimal, binary, URL encoding, Caesar, ROT13, XOR, and Morse code.</p>
       </div>
       <div class="field">
         <label>Method</label>
@@ -189,13 +187,13 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Port Scanner <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Scans 27 common ports on a public target. Private / loopback addresses are blocked by design.</p>
+        <p>Scans 27 common ports on a public target. Private / loopback addresses are blocked by design.</p>
       </div>
       <div class="field">
         <label>Target host (domain or IP)</label>
         <input type="text" id="scan-target" placeholder="scanme.nmap.org" />
       </div>
-      <div class="hint small">Only scan hosts you own or are authorized to test.</div>
+      <div class="hint">Only scan hosts you own or are authorized to test.</div>
       <button class="btn" onclick="runPortScan()">Scan</button>
     </div>
     <div class="result-panel" id="scan-out"></div>
@@ -207,7 +205,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>DNS Lookup <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">A, AAAA, MX, TXT, NS, SOA records via DNS-over-HTTPS, with DNSSEC validation and SPF / DMARC posture.</p>
+        <p>A, AAAA, MX, TXT, NS, SOA records via DNS-over-HTTPS, with DNSSEC validation and SPF / DMARC posture.</p>
       </div>
       <div class="field">
         <label>Domain</label>
@@ -224,7 +222,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>SSL/TLS Analyzer <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">Certificate validity, SAN coverage, issuer, negotiated protocol, cipher, and a 0&ndash;100 score.</p>
+        <p>Certificate validity, SAN coverage, issuer, negotiated protocol, cipher, and a 0–100 score.</p>
       </div>
       <div class="field">
         <label>Host</label>
@@ -245,13 +243,13 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Subdomain Enumeration <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">Passive reconnaissance via Certificate Transparency logs (crt.sh). No packets are sent to the target.</p>
+        <p>Passive reconnaissance via Certificate Transparency logs (crt.sh). No packets are sent to the target.</p>
       </div>
       <div class="field">
         <label>Domain</label>
         <input type="text" id="sub-domain" placeholder="example.com" />
       </div>
-      <div class="hint small">Only enumerate domains you own or are authorized to assess.</div>
+      <div class="hint">Only enumerate domains you own or are authorized to assess.</div>
       <button class="btn" onclick="runSubdomain()">Enumerate</button>
     </div>
     <div class="result-panel" id="sub-out"></div>
@@ -263,7 +261,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>IP Lookup <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Geolocation, ISP, organization, ASN, and proxy / hosting flags for any IP address.</p>
+        <p>Geolocation, ISP, organization, ASN, and proxy / hosting flags for any IP address.</p>
       </div>
       <div class="field">
         <label>IP address</label>
@@ -280,7 +278,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Security Headers <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Audits ten HTTP security headers and returns a weighted grade (A+&ndash;F).</p>
+        <p>Audits ten HTTP security headers and returns a weighted grade (A+–F).</p>
       </div>
       <div class="field">
         <label>Website URL</label>
@@ -297,7 +295,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Phishing Detector <span class="badge badge-cs">CyberShield</span></h2>
-        <p class="muted">Thirteen heuristic checks with a 0&ndash;100 phishing risk score.</p>
+        <p>Thirteen heuristic checks with a 0–100 phishing risk score.</p>
       </div>
       <div class="field">
         <label>URL</label>
@@ -314,13 +312,13 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Vulnerability Scanner <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">Eleven passive configuration checks (&ndash; no exploit payloads) scored 0&ndash;100.</p>
+        <p>Eleven passive configuration checks (no exploit payloads) scored 0–100.</p>
       </div>
       <div class="field">
         <label>Website URL</label>
         <input type="text" id="vuln-url" placeholder="https://example.com" />
       </div>
-      <div class="hint small">Only scan sites you own or are authorized to test.</div>
+      <div class="hint">Only scan sites you own or are authorized to test.</div>
       <button class="btn" onclick="runVuln()">Scan</button>
     </div>
     <div class="result-panel" id="vuln-out"></div>
@@ -332,7 +330,7 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Domain Intelligence <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">Registration data via RDAP: registrar, age, expiry, nameservers, and risk flags.</p>
+        <p>Registration data via RDAP: registrar, age, expiry, nameservers, and risk flags.</p>
       </div>
       <div class="field">
         <label>Domain</label>
@@ -349,11 +347,11 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>IOC Analyzer <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">Extract indicators of compromise (IPs, URLs, hashes, emails) from suspicious text and score it.</p>
+        <p>Extract indicators of compromise (IPs, URLs, hashes, emails) from suspicious text and score it.</p>
       </div>
       <div class="field">
         <label>Suspicious text</label>
-        <textarea id="ioc-input" rows="6" placeholder="Paste an email, log line, or message&hellip;"></textarea>
+        <textarea id="ioc-input" rows="6" placeholder="Paste an email, log line, or message…"></textarea>
       </div>
       <button class="btn" onclick="runIoc()">Analyze</button>
     </div>
@@ -366,14 +364,14 @@
     <div class="tool-card">
       <div class="tool-head">
         <h2>Unified Security Audit <span class="badge badge-ng">NexGuard</span></h2>
-        <p class="muted">One URL in. Headers, SSL/TLS, vulnerability scan, DNS posture, phishing heuristics, and domain intelligence are fused into a single weighted score (0&ndash;100) with prioritized recommendations.</p>
+        <p>One URL in. Headers, SSL/TLS, vulnerability scan, DNS posture, phishing heuristics, and domain intelligence fused into a single weighted score (0–100) with prioritized recommendations.</p>
       </div>
       <div class="field">
         <label>Target URL</label>
         <input type="text" id="audit-url" placeholder="https://example.com" />
       </div>
-      <div class="hint small">Runs six check suites against the target. Rate-limited to five audits per minute. Only audit targets you own or are authorized to assess.</div>
-      <button class="btn" style="background:var(--primary-600)" onclick="runAudit()">Run audit</button>
+      <div class="hint">Runs six check suites against the target. Rate-limited to five audits per minute. Only audit targets you own or are authorized to assess.</div>
+      <button class="btn btn-accent" onclick="runAudit()">Run audit</button>
     </div>
     <div class="result-panel" id="audit-out"></div>
   </div>

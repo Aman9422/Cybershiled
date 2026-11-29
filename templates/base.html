@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="CyberShield × NexGuard — unified cybersecurity operations platform with 15 professional security tools." />
+<title>CyberShield × NexGuard — Security Operations Platform</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+<script>
+  // Apply saved theme before first paint to avoid a flash
+  (function(){ try{ var t = localStorage.getItem('csng-theme'); if(t) document.documentElement.dataset.theme = t; }catch(e){} })();
+</script>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/></svg>
+      </div>
+      <div>
+        <h1>CyberShield <span class="x">×</span> NexGuard</h1>
+        <span>Security Operations Platform v3.0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="text" id="navSearch" placeholder="Search tools…" autocomplete="off" />
+    </div>
+
+    <div class="sidebar-nav" id="sidebarNav">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" data-section="dashboard" data-search="dashboard home overview">
+        <span class="icon">▦</span> Dashboard
+      </div>
+
+      <div class="nav-label">Identity &amp; Cryptography</div>
+      <div class="nav-item" data-section="password-analyzer" data-search="password analyzer strength entropy breach">
+        <span class="icon">🔐</span> Password Analyzer <span class="origin origin-cs">CS</span>
+      </div>
+      <div class="nav-item" data-section="password-generator" data-search="password generator secure random">
+        <span class="icon">🔑</span> Password Generator <span class="origin origin-cs">CS</span>
+      </div>
+      <div class="nav-item" data-section="hash-generator" data-search="hash md5 sha blake digest">
+        <span class="icon">#️⃣</span> Hash Generator <span class="origin origin-cs">CS</span>
+      </div>
+      <div class="nav-item" data-section="encoder-decoder" data-search="encode decode base64 hex caesar rot13 xor morse">
+        <span class="icon">🔄</span> Encoder / Decoder <span class="origin origin-cs">CS</span>
+      </div>
+
+      <div class="nav-label">Network Defence</div>
+      <div class="nav-item" data-section="port-scanner" data-search="port scanner network tcp scan">
+        <span class="icon">🌐</span> Port Scanner <span class="origin origin-cs">CS</span>
+      </div>
+      <div class="nav-item" data-section="dns-lookup" data-search="dns lookup records mx txt spf dmarc dnssec">
+        <span class="icon">🧭</span> DNS Lookup <span class="origin origin-ng">NG</span>
+      </div>
+      <div class="nav-item" data-section="ssl-analyzer" data-search="ssl tls certificate expiry cipher">
+        <span class="icon">🔒</span> SSL/TLS Analyzer <span class="origin origin-ng">NG</span>
+      </div>
+      <div class="nav-item" data-section="subdomain-enum" data-search="subdomain enumeration recon crt.sh">
+        <span class="icon">🗂️</span> Subdomain Enum <span class="origin origin-ng">NG</span>
+      </div>
+      <div class="nav-item" data-section="ip-lookup" data-search="ip lookup geolocation isp">
+        <span class="icon">📍</span> IP Lookup <span class="origin origin-cs">CS</span>
+      </div>
+
+      <div class="nav-label">Web &amp; Threat Intel</div>
+      <div class="nav-item" data-section="security-headers" data-search="security headers csp hsts audit">
+        <span class="icon">🛡️</span> Security Headers <span class="origin origin-cs">CS</span>
+      </div>
+      <div class="nav-item" data-section="phishing-detector" data-search="phishing url detector risk">
+        <span class="icon">🎣</span> Phishing Detector <span class="origin origin-cs">CS</span>
+      </div>
+      <div class="nav-item" data-section="vuln-scanner" data-search="vulnerability scanner exposure git cookies">
+        <span class="icon">🧪</span> Vulnerability Scanner <span class="origin origin-ng">NG</span>
+      </div>
+      <div class="nav-item" data-section="domain-intel" data-search="domain whois rdap registrar intel">
+        <span class="icon">🏷️</span> Domain Intelligence <span class="origin origin-ng">NG</span>
+      </div>
+      <div class="nav-item" data-section="ioc-analyzer" data-search="ioc indicator compromise analyzer threat">
+        <span class="icon">🔍</span> IOC Analyzer <span class="origin origin-ng">NG</span>
+      </div>
+
+      <div class="nav-label">Command Centre</div>
+      <div class="nav-item" data-section="security-audit" data-search="security audit unified full report score">
+        <span class="icon">⭐</span> Unified Security Audit <span class="origin origin-ng">NG</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <strong>CyberShield</strong> (identity · network · web)<br>
+      <strong>NexGuard</strong> (recon · intel · audit)<br>
+      Flask · Python 3 · MIT License
+    </div>
+  </nav>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="topbarTitle">Dashboard</h2>
+        <p id="topbarSubtitle">Security operations overview</p>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span class="health-pill" title="API health"><span class="health-dot" id="healthDot"></span><span class="hp-text" id="healthText">Checking…</span></span>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+    </header>
+
+    <div class="main-inner">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tools-identity.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tools-network.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tools-websec.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tools-audit.js') }}"></script>
+</body>
+</html>
